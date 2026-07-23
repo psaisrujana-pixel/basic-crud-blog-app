@@ -1,10 +1,29 @@
 <?php
+session_start();
 include "db.php";
+
+// Check Login
+if (!isset($_SESSION['user'])) {
+    header("Location: login.php");
+    exit();
+}
+
+// Only admin can delete
+if ($_SESSION['role'] != "admin") {
+    die("Access Denied!");
+}
 
 $id = $_GET['id'];
 
-mysqli_query($conn,
-"DELETE FROM posts WHERE id=$id");
+$stmt = $conn->prepare("DELETE FROM posts WHERE id=?");
+$stmt->bind_param("i", $id);
 
-header("Location: index.php");
+if ($stmt->execute()) {
+    header("Location: index.php");
+    exit();
+} else {
+    echo "Delete Failed";
+}
+
+$stmt->close();
 ?>

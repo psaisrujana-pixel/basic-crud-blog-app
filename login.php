@@ -4,33 +4,51 @@ include "db.php";
 
 if(isset($_POST['login'])){
 
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = trim($_POST['username']);
+    $password = trim($_POST['password']);
 
-    $sql = "SELECT * FROM users WHERE username='$username'";
-    $result = mysqli_query($conn,$sql);
+    // Prepared Statement
+    $stmt = $conn->prepare("SELECT * FROM users WHERE username=?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
 
-    if(mysqli_num_rows($result)>0){
+    $result = $stmt->get_result();
 
-        $user = mysqli_fetch_assoc($result);
+    if($result->num_rows > 0){
 
-        if(password_verify($password,$user['password'])){
+        $user = $result->fetch_assoc();
 
-            $_SESSION['user'] = $username;
+        if(password_verify($password, $user['password'])){
+
+            $_SESSION['user'] = $user['username'];
+            $_SESSION['role'] = $user['role'];
 
             header("Location: index.php");
-        }
-        else{
+            exit();
+
+        }else{
             echo "Invalid Password";
         }
-    }
-    else{
+
+    }else{
         echo "User Not Found";
     }
+
+    $stmt->close();
 }
 ?>
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+
+<h2>Login</h2>
+
 <form method="POST">
+
     Username:
     <input type="text" name="username" required><br><br>
 
@@ -38,4 +56,8 @@ if(isset($_POST['login'])){
     <input type="password" name="password" required><br><br>
 
     <button type="submit" name="login">Login</button>
+
 </form>
+
+</body>
+</html>
