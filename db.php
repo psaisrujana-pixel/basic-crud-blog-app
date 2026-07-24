@@ -5,5 +5,5 @@ if(!$conn){
     die("Connection Failed");
 }
 
-echo "Database Connected Successfully!";
+// echo "Database Connected Successfully!";
 ?>
